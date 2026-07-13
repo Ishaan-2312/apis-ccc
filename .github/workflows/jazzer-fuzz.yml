@@ -1,0 +1,94 @@
+name: Jazzer Fuzz Testing
+
+on:
+  push:
+    branches:
+      - fuzz-testing
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  fuzz:
+    name: Execute Jazzer Fuzz Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Install Groovy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y groovy
+
+      ############################################################
+      # Install apis-bom
+      ############################################################
+
+      - name: Clone and Install apis-bom
+        run: |
+          git clone https://github.com/hyphae/apis-bom.git ../apis-bom
+
+          mvn -B \
+            -f ../apis-bom/pom.xml \
+            clean install \
+            -DskipTests=true \
+            -Dmaven.test.failure.ignore=true
+
+          echo "Installing apis-bom:3.0.0 into local Maven repository"
+
+          cd ../apis-bom
+
+          mvn install:install-file \
+            -Dfile=pom.xml \
+            -DgroupId=jp.co.sony.csl.dcoes.apis \
+            -DartifactId=apis-bom \
+            -Dversion=3.0.0 \
+            -Dpackaging=pom
+
+          test -f ~/.m2/repository/jp/co/sony/csl/dcoes/apis/apis-bom/3.0.0/apis-bom-3.0.0.pom
+
+          rm -f ~/.m2/repository/jp/co/sony/csl/dcoes/apis/apis-bom/3.0.0/_remote.repositories || true
+          rm -f ~/.m2/repository/jp/co/sony/csl/dcoes/apis/apis-bom/maven-metadata-local.xml || true
+
+      ############################################################
+      # Install apis-common
+      ############################################################
+
+      - name: Clone and Install apis-common
+        run: |
+          git clone https://github.com/hyphae/apis-common.git ../apis-common
+
+          mvn -B \
+            -f ../apis-common/pom.xml \
+            clean install \
+            -DskipTests=true \
+            -Dmaven.test.failure.ignore=true
+
+      ############################################################
+      # Build Project
+      ############################################################
+
+      - name: Build Project
+        run: |
+          mvn -B -U clean package -DskipTests
+
+      ############################################################
+      # Execute Jazzer Fuzz Tests
+      ############################################################
+
+      - name: Run Jazzer Fuzz Tests
+        run: |
+          mvn test -Dtest=MongoDBDealReportingImplFuzzTest
