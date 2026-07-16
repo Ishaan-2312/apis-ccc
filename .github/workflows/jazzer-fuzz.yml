@@ -55,7 +55,17 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           git clone https://github.com/hyphae/apis-common.git ../apis-common
+          cd ../apis-common
+          git checkout stable-vertx-3.9
           mvn -B -f ../apis-common/pom.xml clean install -DskipTests=true -Dmaven.test.failure.ignore=true
+          
+
+#      - name: 3. Verify apis-common installed
+#        run: |
+#          - echo "===== apis-common ====="
+#          - ls -R ~/.m2/repository/jp/co/sony/csl/dcoes/apis/apis-common || true
+#          - echo "===== Effective files ====="
+#          - find ~/.m2/repository/jp/co/sony/csl/dcoes/apis/apis-common -type f || true
 
       # 3. Build apis-ccc using identical stable CI flags
       - name: 3. Build apis-ccc
