@@ -23,9 +23,9 @@
       <dependency>
         <groupId>jp.co.sony.csl.dcoes.apis</groupId>
         <artifactId>apis-common</artifactId>
-        <version>3.0.0</version>
-        <type>pom</type>
-        <scope>import</scope>
+        <version>3.4.1</version>
+<!--        <type>pom</type>-->
+<!--        <scope>import</scope>-->
       </dependency>
     </dependencies>
   </dependencyManagement>
