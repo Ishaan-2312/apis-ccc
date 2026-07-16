@@ -45,8 +45,12 @@ jobs:
       - name: 2. Clone and Install apis-common
         working-directory: ${{ github.workspace }}
         run: |
-          git clone -b stable-vertx-3.9 https://github.com/hyphae/apis-common.git ../apis-common
-          mvn -B -f ../apis-common/pom.xml clean install -DskipTests=true -Dmaven.test.failure.ignore=true
+          git clone https://github.com/hyphae/apis-common.git ../apis-common
+          cd ../apis-common
+          git checkout stable-vertx-3.9
+
+          mvn clean install -DskipTests
+#          mvn -B -f ../apis-common/pom.xml clean install -DskipTests=true -Dmaven.test.failure.ignore=true
 
       # 3. Build apis-ccc using identical stable CI flags
       - name: 3. Build apis-ccc
