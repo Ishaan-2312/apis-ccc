@@ -39,6 +39,8 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           git clone https://github.com/hyphae/apis-bom.git ../apis-bom
+          cd ../apis-bom
+          git checkout 7a6b4c5e0e8988da5fcbcdd2d5c81355abc6fade
           mvn -B -f ../apis-bom/pom.xml clean install -DskipTests=true -Dmaven.test.failure.ignore=true
 
       # 2. Clone and Install apis-common exactly like CI Build
